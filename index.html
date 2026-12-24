@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>花光马斯克的钱 · Spend Elon's Fortune</title>
+<style>
+  :root{
+    --bg:#070b14; --bg2:#0e1526; --panel:rgba(19,28,48,.82);
+    --line:rgba(255,255,255,.09); --text:#eef3ff; --muted:#9aa8c4;
+    --gold:#f6c453; --gold2:#ffdf8a; --cyan:#5eead4; --red:#ff6b7a;
+    --shadow:0 24px 70px rgba(0,0,0,.55);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{min-height:100%;background:var(--bg);color:var(--text);
+    font-family:"PingFang SC","Microsoft YaHei","Segoe UI",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;overflow-x:hidden}
+  body{background:
+    radial-gradient(900px 520px at 12% -8%,rgba(246,196,83,.13),transparent 65%),
+    radial-gradient(800px 600px at 92% 8%,rgba(94,234,212,.10),transparent 60%),
+    radial-gradient(700px 500px at 50% 110%,rgba(84,112,255,.12),transparent 65%),
+    linear-gradient(180deg,#070b14,#0a1020 60%,#070b14)}
+  .stars{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.55;
+    background-image:radial-gradient(1px 1px at 12% 22%,#fff,transparent),
+      radial-gradient(1px 1px at 78% 14%,#fff,transparent),
+      radial-gradient(1.5px 1.5px at 44% 68%,#cfe0ff,transparent),
+      radial-gradient(1px 1px at 91% 73%,#fff,transparent),
+      radial-gradient(1px 1px at 27% 85%,#fff,transparent),
+      radial-gradient(1px 1px at 63% 36%,#fff,transparent),
+      radial-gradient(1px 1px at 5% 56%,#fff,transparent);
+    background-size:420px 420px}
+  #app{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:22px 22px 34px}
+
+  /* HUD */
+  .hud{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+    padding:16px 22px;border:1px solid var(--line);border-radius:20px;
+    background:linear-gradient(135deg,rgba(24,34,58,.9),rgba(13,20,36,.9));backdrop-filter:blur(14px);box-shadow:var(--shadow)}
+  .brand{display:flex;align-items:center;gap:13px}
+  .brand-icon{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:23px;
+    background:linear-gradient(145deg,rgba(246,196,83,.24),rgba(246,196,83,.06));border:1px solid rgba(246,196,83,.35)}
+  .brand h1{font-size:20px;font-weight:800;letter-spacing:.04em;
+    background:linear-gradient(90deg,#fff,var(--gold2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .brand p{font-size:11px;color:var(--muted);margin-top:3px;letter-spacing:.04em}
+  .hud-right{display:flex;align-items:center;gap:18px}
+  .balance-box{text-align:right}
+  .balance-label{font-size:11px;color:var(--muted);letter-spacing:.1em}
+  .balance-num{font-size:28px;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums;line-height:1.15}
+  .balance-sub{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:2px}
+  .icon-btn{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.04);
+    color:var(--muted);cursor:pointer;font-size:16px;display:grid;place-items:center;transition:.2s}
+  .icon-btn:hover{color:var(--text);border-color:rgba(255,255,255,.25);background:rgba(255,255,255,.09)}
+  .progress-wrap{margin-top:14px}
+  .progress-meta{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:7px}
+  .progress-meta strong{color:var(--cyan);font-variant-numeric:tabular-nums}
+  .progress{height:10px;border-radius:20px;background:rgba(255,255,255,.07);overflow:hidden;position:relative}
+  .progress-fill{height:100%;width:0;border-radius:20px;
+    background:linear-gradient(90deg,var(--cyan),var(--gold));transition:width .65s cubic-bezier(.2,.8,.2,1);
+    box-shadow:0 0 18px rgba(246,196,83,.45)}
+
+  /* Screens */
+  .screen{display:none;animation:fadeUp .45s ease both}
+  .screen.active{display:block}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+  /* Intro */
+  .intro-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:22px;margin-top:24px}
+  .panel{border:1px solid var(--line);border-radius:22px;background:var(--panel);backdrop-filter:blur(12px);box-shadow:var(--shadow)}
+  .intro-main{padding:38px 36px;display:flex;flex-direction:column;justify-content:center}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.16em;color:var(--gold);
+    border:1px solid rgba(246,196,83,.3);background:rgba(246,196,83,.08);padding:6px 12px;border-radius:99px;width:fit-content}
+  .intro-main h2{font-size:clamp(32px,4.4vw,50px);line-height:1.15;margin:20px 0 14px;font-weight:900;letter-spacing:.01em}
+  .intro-main h2 em{font-style:normal;color:var(--gold)}
+  .intro-main .lead{color:#c4cfe6;font-size:15px;line-height:1.85;max-width:560px}
+  .intro-main .lead b{color:#fff}
+  .rules{display:grid;gap:11px;margin:24px 0 28px}
+  .rule{display:flex;gap:12px;align-items:flex-start;font-size:13.5px;color:#cbd6ec;line-height:1.6}
+  .rule .num{flex:none;width:24px;height:24px;border-radius:8px;display:grid;place-items:center;font-size:12px;font-weight:800;
+    background:rgba(94,234,212,.14);color:var(--cyan);border:1px solid rgba(94,234,212,.28);margin-top:1px}
+  .btn-primary{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:none;cursor:pointer;
+    padding:15px 32px;border-radius:14px;font-size:16px;font-weight:800;letter-spacing:.05em;color:#1a1204;
+    background:linear-gradient(135deg,var(--gold2),var(--gold) 55%,#e6a835);
+    box-shadow:0 12px 32px rgba(246,196,83,.28);transition:transform .18s,box-shadow .18s,filter .18s}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 18px 42px rgba(246,196,83,.38);filter:brightness(1.06)}
+  .btn-primary:active{transform:translateY(0)}
+  .intro-side{padding:26px;display:flex;flex-direction:column;gap:18px}
+  .side-title{font-size:13px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
+  .asset-big{font-size:34px;font-weight:900;color:var(--gold);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+  .asset-cn{font-size:13px;color:#cbd6ec;margin-top:4px}
+  .bar-rows{display:grid;gap:13px;margin-top:4px}
+  .bar-row .t{display:flex;justify-content:space-between;font-size:12px;color:#cbd6ec;margin-bottom:5px}
+  .bar-row .t b{color:#fff;font-variant-numeric:tabular-nums}
+  .bar-track{height:7px;border-radius:10px;background:rgba(255,255,255,.07);overflow:hidden}
+  .bar-track i{display:block;height:100%;border-radius:10px}
+  .src-note{font-size:11px;color:var(--muted);line-height:1.7;padding-top:12px;border-top:1px solid var(--line)}
+
+  /* Play */
+  .round-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 16px;flex-wrap:wrap}
+  .round-info{display:flex;align-items:center;gap:10px}
+  .pill{padding:6px 12px;border-radius:99px;font-size:12px;font-weight:700;border:1px solid var(--line);
+    background:rgba(255,255,255,.05);color:#dce5f8}
+  .pill.gold{color:var(--gold);border-color:rgba(246,196,83,.32);background:rgba(246,196,83,.09)}
+  .pill.cyan{color:var(--cyan);border-color:rgba(94,234,212,.3);background:rgba(94,234,212,.08)}
+  .hint{font-size:12px;color:var(--muted)}
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  .card{position:relative;border:1px solid var(--line);border-radius:24px;overflow:hidden;background:var(--panel);
+    box-shadow:var(--shadow);transition:transform .25s cubic-bezier(.2,.8,.2,1),border-color .25s,box-shadow .25s;
+    animation:cardIn .45s cubic-bezier(.2,.8,.2,1) both;display:flex;flex-direction:column}
+  .card:nth-child(2){animation-delay:.07s}
+  @keyframes cardIn{from{opacity:0;transform:translateY(22px) scale(.97)}to{opacity:1;transform:none}}
+  .card:hover{transform:translateY(-6px);border-color:rgba(246,196,83,.5);box-shadow:0 30px 80px rgba(0,0,0,.65),0 0 0 1px rgba(246,196,83,.16)}
+  .card.buying{animation:buyOut .42s ease forwards}
+  @keyframes buyOut{to{transform:scale(.94) translateY(-18px);opacity:0}}
+  .card-img-wrap{position:relative;aspect-ratio:4/3;background:#111a2c;overflow:hidden}
+  .card-img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .55s ease}
+  .card:hover .card-img{transform:scale(1.05)}
+  .card-img-wrap::after{content:"";position:absolute;inset:0;
+    background:linear-gradient(180deg,rgba(0,0,0,.05) 55%,rgba(10,15,28,.72) 100%);pointer-events:none}
+  .card-cat{position:absolute;top:14px;left:14px;z-index:2;padding:5px 11px;border-radius:99px;
+    font-size:11px;font-weight:700;letter-spacing:.06em;color:#fff;background:rgba(8,13,25,.72);
+    border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(8px)}
+  .card-key{position:absolute;top:14px;right:14px;z-index:2;width:26px;height:26px;border-radius:8px;
+    display:grid;place-items:center;font-size:12px;font-weight:800;color:#dbe5fa;
+    background:rgba(8,13,25,.72);border:1px solid rgba(255,255,255,.2)}
+  .card-body{padding:20px 22px 22px;display:flex;flex-direction:column;flex:1}
+  .card-name{font-size:19px;font-weight:800;line-height:1.35;min-height:52px}
+  .card-note{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.55;min-height:36px}
+  .price-block{margin:16px 0 18px;padding:14px 16px;border-radius:14px;
+    background:linear-gradient(135deg,rgba(246,196,83,.11),rgba(246,196,83,.03));
+    border:1px solid rgba(246,196,83,.22)}
+  .price-label{font-size:10px;letter-spacing:.14em;color:#c9ae76;text-transform:uppercase}
+  .price-main{font-size:clamp(24px,3vw,34px);font-weight:900;color:var(--gold2);
+    font-variant-numeric:tabular-nums;line-height:1.2;margin-top:3px}
+  .price-sub{font-size:11px;color:#aebbd6;margin-top:4px;font-variant-numeric:tabular-nums}
+  .buy-btn{width:100%;padding:14px;border:none;border-radius:13px;cursor:pointer;font-size:15px;font-weight:800;
+    letter-spacing:.06em;color:#1a1204;background:linear-gradient(135deg,var(--gold2),var(--gold) 60%,#e5a937);
+    transition:filter .2s,transform .15s;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:auto}
+  .buy-btn:hover{filter:brightness(1.08)}
+  .buy-btn:active{transform:scale(.985)}
+  .card.cant-afford .buy-btn{background:rgba(255,255,255,.08);color:var(--muted);cursor:not-allowed}
+  .card.cant-afford .price-main{color:#8a97b2}
+  .card.cant-afford:hover{transform:none;border-color:var(--line)}
+
+  /* tail & history */
+  .tail-bar{margin-top:18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+    padding:14px 18px;border-radius:16px;border:1px dashed rgba(94,234,212,.35);background:rgba(94,234,212,.06)}
+  .tail-bar p{font-size:13px;color:#cfe9e5}
+  .btn-ghost{padding:9px 18px;border-radius:11px;border:1px solid rgba(94,234,212,.45);
+    background:rgba(94,234,212,.12);color:var(--cyan);font-size:13px;font-weight:700;cursor:pointer;transition:.2s}
+  .btn-ghost:hover{background:rgba(94,234,212,.22)}
+  .history{margin-top:20px;border:1px solid var(--line);border-radius:18px;background:var(--panel);padding:15px 18px}
+  .history-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:11px}
+  .history-head span{font-size:12px;color:var(--muted);letter-spacing:.08em}
+  .history-head b{font-size:12px;color:var(--cyan);font-variant-numeric:tabular-nums}
+  .history-list{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+  .history-item{flex:none;display:flex;align-items:center;gap:9px;padding:7px 11px 7px 7px;border-radius:11px;
+    background:rgba(255,255,255,.04);border:1px solid var(--line);max-width:220px}
+  .history-item img{width:36px;height:36px;border-radius:7px;object-fit:cover}
+  .history-item .hi-txt{font-size:11px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .history-item .hi-txt b{display:block;color:#e5ecfb;font-weight:700}
+  .history-item .hi-txt i{font-style:normal;color:var(--gold);font-variant-numeric:tabular-nums}
+  .history-empty{font-size:12px;color:var(--muted);padding:6px 0}
+
+  /* Win */
+  .win-wrap{margin-top:24px;display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  .win-main{padding:38px 34px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .win-badge{width:78px;height:78px;border-radius:50%;display:grid;place-items:center;font-size:38px;
+    background:radial-gradient(circle,rgba(246,196,83,.3),rgba(246,196,83,.06));border:1px solid rgba(246,196,83,.5);
+    box-shadow:0 0 48px rgba(246,196,83,.28)}
+  .win-main h2{font-size:clamp(30px,4vw,44px);margin:20px 0 10px;font-weight:900;
+    background:linear-gradient(90deg,#fff,var(--gold2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .win-quote{color:#c8d3ea;font-size:14px;line-height:1.8;max-width:420px}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;margin:26px 0}
+  .stat{padding:14px 8px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+  .stat .v{font-size:20px;font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums}
+  .stat .k{font-size:11px;color:var(--muted);margin-top:4px}
+  .win-side{padding:22px;display:flex;flex-direction:column;min-height:380px}
+  .win-list{overflow-y:auto;max-height:390px;display:grid;gap:8px;margin-top:14px;padding-right:4px}
+  .win-row{display:flex;align-items:center;gap:10px;padding:8px;border-radius:11px;background:rgba(255,255,255,.035);border:1px solid var(--line)}
+  .win-row img{width:42px;height:42px;border-radius:8px;object-fit:cover}
+  .win-row .wr{font-size:12px;min-width:0;flex:1}
+  .win-row .wr b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#e7eefc}
+  .win-row .wr span{color:var(--muted);font-size:11px}
+  .win-row .wp{font-size:12px;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+  /* toast */
+  .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);z-index:99;
+    padding:12px 22px;border-radius:14px;background:rgba(16,24,42,.96);border:1px solid rgba(246,196,83,.45);
+    box-shadow:0 16px 40px rgba(0,0,0,.6);color:#fff;font-size:13px;opacity:0;pointer-events:none;transition:.3s;
+    display:flex;align-items:center;gap:10px;max-width:90vw}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .toast b{color:var(--gold)}
+  footer{margin-top:26px;text-align:center;font-size:11px;color:#75839f;line-height:1.8}
+
+  @media(max-width:820px){
+    .intro-grid,.win-wrap,.cards{grid-template-columns:1fr}
+    .intro-main{padding:28px 24px}.hud{padding:14px 16px}
+    .balance-num{font-size:23px}.brand h1{font-size:17px}
+    .card-name{min-height:0}.card-note{min-height:0}
+  }
+</style>
+</head>
+<body>
+<div class="stars"></div>
+<div id="app">
+  <header class="hud">
+    <div class="brand">
+      <div class="brand-icon">🚀</div>
+      <div>
+        <h1>花光马斯克的钱</h1>
+        <p>SPEND ELON'S FORTUNE · 二选一挥霍模拟</p>
+      </div>
+    </div>
+    <div class="hud-right">
+      <div class="balance-box">
+        <div class="balance-label">剩余可挥霍资产</div>
+        <div class="balance-num" id="balanceNum">$983.1B</div>
+        <div class="balance-sub" id="balanceSub">约 ¥7.08 万亿 · 起始 $983.1B</div>
+      </div>
+      <button class="icon-btn" id="musicBtn" title="背景音乐开关">🎵</button>
+      <button class="icon-btn" id="soundBtn" title="音效开关">🔊</button>
+      <button class="icon-btn" id="restartBtn" title="重新开始">↻</button>
+    </div>
+  </header>
+
+  <div class="progress-wrap">
+    <div class="progress-meta">
+      <span>已花掉 <strong id="spentText">$0</strong></span>
+      <span>消费进度 <strong id="pctText">0.000%</strong></span>
+    </div>
+    <div class="progress"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+
+  <!-- 开场 -->
+  <section class="screen active" id="intro">
+    <div class="intro-grid">
+      <div class="panel intro-main">
+        <div class="eyebrow">💸 全球首富的钱包 · 由你接管</div>
+        <h2>帮你把 <em>$9831 亿</em><br>一分不剩地花光</h2>
+        <p class="lead">
+          依据 <b>福布斯实时亿万富豪榜（2026 年 12 月 23 日）</b>公布的数据，
+          埃隆·马斯克的公开净资产为 <b>$983.1B</b>。现在这笔钱归你支配——
+          从一杯 $6.45 的拿铁，到一整家 $4026 亿的可口可乐，全地球能用钱买的东西都在货架上。
+        </p>
+        <div class="rules">
+          <div class="rule"><span class="num">1</span><div>每轮只出现 <b>2 件物品</b>，标注与现实一致的公开价格，二选一买下。</div></div>
+          <div class="rule"><span class="num">2</span><div>每次选择后立刻刷新另外两件，且<b>物品价格随选择次数不断升级</b>。</div></div>
+          <div class="rule"><span class="num">3</span><div>把资产花到连一杯咖啡都买不起，即宣告<b>挥霍胜利</b>。</div></div>
+        </div>
+        <button class="btn-primary" id="startBtn">开始挥霍 →</button>
+        <p style="font-size:11px;color:#8b99b8;margin-top:12px">🎵 背景音乐会在点击后自动播放，右上角可随时开关</p>
+      </div>
+      <div class="panel intro-side">
+        <div>
+          <div class="side-title">初始资产 · 福布斯实时口径</div>
+          <div class="asset-big">$983.1B</div>
+          <div class="asset-cn">9831 亿美元 ≈ ¥7.08 万亿（按 1:7.2 估算）</div>
+        </div>
+        <div>
+          <div class="side-title" style="margin-bottom:12px">资产构成</div>
+          <div class="bar-rows">
+            <div class="bar-row"><div class="t"><span>SpaceX 股权（含期权）</span><b>$791.0B · 81.3%</b></div><div class="bar-track"><i style="width:81.3%;background:linear-gradient(90deg,#f6c453,#e5a937)"></i></div></div>
+            <div class="bar-row"><div class="t"><span>Tesla 股权</span><b>$155.9B · 16.0%</b></div><div class="bar-track"><i style="width:16%;background:linear-gradient(90deg,#5eead4,#3bb6a6)"></i></div></div>
+            <div class="bar-row"><div class="t"><span>其他非上市资产</span><b>$24.0B · 2.5%</b></div><div class="bar-track"><i style="width:2.5%;background:#8aa0c8"></i></div></div>
+          </div>
+        </div>
+        <p class="src-note">
+          数据来源：Forbes Real-Time Billionaires / Forbes Profile（2026-12-19 至 12-23），
+          同期彭博指数报 $946B（12-17）、福布斯月度榜报 $890B（12-01）；本游戏采用最新实时读数 $983.1B。
+          市值随行情波动，非审计口径。
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 游戏 -->
+  <section class="screen" id="play">
+    <div class="round-bar">
+      <div class="round-info">
+        <span class="pill gold" id="roundPill">第 1 轮</span>
+        <span class="pill cyan" id="tierPill">档位 · 日常小物</span>
+      </div>
+      <div class="hint">点击卡片或按键盘 <b>1</b> / <b>2</b> 选择 · 价格随轮次递增</div>
+    </div>
+    <div class="cards" id="cards"></div>
+    <div class="tail-bar" id="tailBar" style="display:none">
+      <p>🪙 只剩零钱了？按 $6.45/杯 的星巴克拿铁价格，把剩余余额全部换成拿铁一次性扫光。</p>
+      <button class="btn-ghost" id="sweepBtn">一键扫光零钱</button>
+    </div>
+    <div class="history">
+      <div class="history-head"><span>购物小票 · 最近购入</span><b id="itemCount">已买 0 件</b></div>
+      <div class="history-list" id="historyList"><div class="history-empty">还没有消费，挑一件开始吧 👆</div></div>
+    </div>
+  </section>
+
+  <!-- 结算 -->
+  <section class="screen" id="win">
+    <div class="win-wrap">
+      <div class="panel win-main">
+        <div class="win-badge">🏆</div>
+        <h2>钱，花光了！</h2>
+        <p class="win-quote" id="winQuote">连一杯 $6.45 的拿铁都买不起了——恭喜，你成功把马斯克 $983.1B 的身家清零。</p>
+        <div class="stats">
+          <div class="stat"><div class="v" id="statRounds">0</div><div class="k">决策轮数</div></div>
+          <div class="stat"><div class="v" id="statItems">0</div><div class="k">买下物品</div></div>
+          <div class="stat"><div class="v" id="statTop">$0</div><div class="k">最大单笔</div></div>
+        </div>
+        <button class="btn-primary" id="againBtn">再来一局 ↻</button>
+      </div>
+      <div class="panel win-side">
+        <div class="side-title">完整消费清单</div>
+        <div class="win-list" id="winList"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    图片均取自公开网络素材 · 价格参考公开售价、拍卖成交价、企业市值与福布斯/吉尼斯等权威估值（截至 2026 年 12 月）<br>
+    净资产为公开榜单即时估算，游戏仅供娱乐，不构成任何投资或消费建议
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="items.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
